@@ -19,6 +19,7 @@ Assume strangers run the published Docker image and upgrade it in place. Until t
 - Issues are small and each describes one task with a "Done when" line. Do only that task. Do not refactor unrelated code or touch files the issue does not need.
 - Many issues belong to the HA / Kubernetes readiness tracker (#83) or the PWA epic (#73). If an issue says "Depends on #N" and that is not merged yet, stop and say so in a comment instead of guessing.
 - Create a branch, make the change, and open a PR whose title follows the issue title (conventional commit style, e.g. `feat(db): ...`) and whose body says `Closes #<issue>`.
+- The PR title prefix sets the release-notes category label automatically (`feat` → enhancement, `fix` → bug, `docs` → documentation, `chore`/`ci`/`build`/`refactor`/`test`/`perf` → chore, `!` after the type → breaking). Use the prefix that matches the change; a PR without a category fails the PR Label check.
 - Keep the PR small. If the task turns out to be bigger than the issue describes, say so in a comment rather than expanding scope.
 
 ## Checks to run before opening a PR
