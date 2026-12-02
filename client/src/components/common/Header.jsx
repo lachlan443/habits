@@ -2,8 +2,16 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { completionService } from '../../services/completionService';
+import { useIsMobile } from '../../hooks/useIsMobile';
+import BottomNav from '../mobile/BottomNav';
 
+// On phones the top bar is replaced by bottom tabs (Habits, Progress, You).
 function Header() {
+  const isMobile = useIsMobile();
+  return isMobile ? <BottomNav /> : <DesktopHeader />;
+}
+
+function DesktopHeader() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
