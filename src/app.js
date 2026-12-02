@@ -10,6 +10,7 @@ const habitRoutes = require('./routes/habits.routes');
 const completionRoutes = require('./routes/completions.routes');
 const errorHandler = require('./middleware/errorHandler');
 const requestLogger = require('./middleware/requestLogger');
+const { staticClient } = require('./middleware/staticClient');
 const { createMetrics } = require('./metrics');
 
 const app = express();
@@ -66,11 +67,7 @@ app.get('/api/health', (req, res) => {
 
 const publicDir = path.join(__dirname, '../public');
 if (fs.existsSync(publicDir)) {
-  app.use(express.static(publicDir));
-  app.use((req, res, next) => {
-    if (req.path.startsWith('/api/')) return next();
-    res.sendFile(path.join(publicDir, 'index.html'));
-  });
+  app.use(staticClient(publicDir));
 }
 
 app.use(errorHandler);
