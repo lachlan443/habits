@@ -13,12 +13,9 @@
 [![Image Size](https://img.shields.io/docker/image-size/lachlan443/habits/latest)](https://hub.docker.com/r/lachlan443/habits)
 [![License](https://img.shields.io/github/license/lachlan443/habits)](LICENSE)
 
-<img src="docs/screenshots/mobile-day.png" alt="Today: a checklist of habits with streaks" width="24%">
-<img src="docs/screenshots/mobile-week.png" alt="Week view with each habit's seven days" width="24%">
-<img src="docs/screenshots/mobile-progress.png" alt="Progress: a 12-month heatmap and completion stats" width="24%">
-<img src="docs/screenshots/mobile-habit.png" alt="A habit's history and streaks" width="24%">
+<img src="docs/screenshots/phones.png" alt="Phone screens: Today, This week, Progress and a habit's history" width="100%">
 
-<img src="docs/screenshots/desktop.png" alt="Desktop board: a grid of habits by day" width="97%">
+<img src="docs/screenshots/desktop.png" alt="Desktop board: a grid of habits by day" width="100%">
 
 </div>
 
