@@ -41,9 +41,10 @@ describe('requestLogger', () => {
     expect(entry).toMatchObject({ method: 'GET', route: '/api/habits/:id', status: 200 });
     expect(entry.duration_ms).toBeGreaterThanOrEqual(0);
     expect(entry.request_id).toBe(res.headers['x-request-id']);
-    // No raw id, query string, cookies or headers in the log. The random
-    // request id can contain "42" by chance, so leave it out of the check.
-    expect(lines[0].replace(entry.request_id, '')).not.toMatch(/42|secret/);
+    // No raw path, query string, cookies or headers in the log. Match the
+    // path segment "/42", not a bare 42: the request id, timestamp and
+    // duration can contain those digits by chance.
+    expect(lines[0]).not.toMatch(/\/42|secret/);
   });
 
   test('is JSON by default', async () => {
