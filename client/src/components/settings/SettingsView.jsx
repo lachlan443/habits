@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../common/Header';
 import BiometricSettings from './BiometricSettings';
+import { APP_VERSION } from '../../config/version';
 import { useAuth } from '../../context/AuthContext';
 import { authService } from '../../services/authService';
 import { getTimezoneList } from '../../utils/timezoneUtils';
@@ -112,7 +113,8 @@ function SettingsView() {
       <Header />
 
       <div className="max-w-[700px] mx-auto p-6">
-        <h2 className="m-0 mb-6 text-2xl font-semibold text-ink">Settings</h2>
+        <h2 className="m-0 text-2xl font-semibold text-ink">Settings</h2>
+        <p className="m-0 mt-1 mb-6 text-sm text-ink-muted">Habits v{APP_VERSION}</p>
 
         {error && (
           <div className="bg-danger-bg text-danger-text px-3 py-3 rounded mb-4 text-sm">

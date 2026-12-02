@@ -8,6 +8,8 @@ WORKDIR /app/client
 COPY client/package.json ./
 RUN npm install
 COPY client/ ./
+# Root package.json holds the release version shown in Settings (see vite.config.js).
+COPY package.json /app/package.json
 RUN npm run build
 
 # Stage 2: Build Express backend and final image

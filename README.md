@@ -1,6 +1,26 @@
-# Everyday Habits Tracker
+<div align="center">
 
-A habit tracking application inspired by everyday.app, built with Express.js, React, and SQLite.
+<img src="client/public/habits.svg" alt="Habits logo" width="88" height="88">
+
+# Habits
+
+**A private, self-hosted habit tracker. Habit names are end-to-end encrypted, so the server only ever stores ciphertext.**
+
+[![Release](https://img.shields.io/github/v/release/lachlan443/habits)](https://github.com/lachlan443/habits/releases/latest)
+[![Build](https://github.com/lachlan443/habits/actions/workflows/build.yml/badge.svg)](https://github.com/lachlan443/habits/actions/workflows/build.yml)
+[![CodeQL](https://github.com/lachlan443/habits/actions/workflows/codeql.yml/badge.svg)](https://github.com/lachlan443/habits/actions/workflows/codeql.yml)
+[![Docker Pulls](https://img.shields.io/docker/pulls/lachlan443/habits)](https://hub.docker.com/r/lachlan443/habits)
+[![Image Size](https://img.shields.io/docker/image-size/lachlan443/habits/latest)](https://hub.docker.com/r/lachlan443/habits)
+[![License](https://img.shields.io/github/license/lachlan443/habits)](LICENSE)
+
+<img src="docs/screenshots/mobile-day.png" alt="Today: a checklist of habits with streaks" width="24%">
+<img src="docs/screenshots/mobile-week.png" alt="Week view with each habit's seven days" width="24%">
+<img src="docs/screenshots/mobile-progress.png" alt="Progress: a 12-month heatmap and completion stats" width="24%">
+<img src="docs/screenshots/mobile-habit.png" alt="A habit's history and streaks" width="24%">
+
+<img src="docs/screenshots/desktop.png" alt="Desktop board: a grid of habits by day" width="97%">
+
+</div>
 
 ## Features
 
@@ -11,8 +31,29 @@ A habit tracking application inspired by everyday.app, built with Express.js, Re
 - Completion rate statistics
 - Color-coded habits
 - Phone layout: bottom tabs (Habits, Progress, You) with a Day / Week toggle on the board
+- Installable on your home screen (PWA), with optional Face ID / Touch ID unlock
 - Archive and delete habits
-- End-to-end encrypted habit names — the server stores only ciphertext and cannot read user data without their password
+- End-to-end encrypted habit names: the server stores only ciphertext and cannot read user data without their password
+
+## Quick start
+
+```bash
+docker run -d --name habits \
+  -p 7160:7160 \
+  -v ./habits-data:/config \
+  --restart unless-stopped \
+  lachlan443/habits:latest
+```
+
+Then put it behind HTTPS (see [Requirements](#requirements)) and open it. Everything is stored in the mounted `/config` folder. A Compose file is in [`docker-compose.yml`](docker-compose.yml), and all settings are under [Environment Variables](#environment-variables).
+
+## Security
+
+- **End-to-end encrypted habit names.** Names are encrypted in your browser with AES-256-GCM before they're sent. The key is unlocked with your password (PBKDF2, 600k iterations) and never reaches the server, so a database leak or a nosy admin sees only ciphertext.
+- **No tracking, no third parties.** The app makes no outside requests.
+- **Hardened sessions.** HttpOnly, SameSite=Strict cookies, bcrypt password hashes and rate-limited login.
+
+See [Encryption Model](#encryption-model) below and [ARCHITECTURE.md](ARCHITECTURE.md) for the full design. To report a vulnerability, please open a [private security advisory](https://github.com/lachlan443/habits/security/advisories/new) instead of a public issue.
 
 ## Tech Stack
 
@@ -51,7 +92,7 @@ The frontend Vite dev server proxies all `/api` requests to the backend. A dev u
 docker compose up -d
 ```
 
-The `docker-compose.yml` mounts `/home/lach/configs/habits` to `/config`, exposes port 7160, and auto-restarts unless stopped.
+The `docker-compose.yml` builds the image, mounts a host folder to `/config` (edit the path to suit), exposes port 7160 and auto-restarts unless stopped. To use the published image instead, replace `build:` with `image: lachlan443/habits:latest`.
 
 ### Local Docker Testing
 
@@ -180,7 +221,15 @@ PBKDF2 runs in the browser, so the server load is bcrypt login plus API/DB work.
 
 ## Releases
 
-Pushing a `v*` tag (e.g. `v2.4.0`) builds and pushes the Docker image, then creates a GitHub release with notes generated from the PRs merged since the previous tag. PRs are grouped by label (Breaking Changes, Features, Bug Fixes, Documentation, Maintenance; see `.github/release.yml`). The label is added from the conventional-commit PR title (`feat:` → Features, `fix:` → Bug Fixes, `feat!:` → Breaking Changes, ...), and the PR Label check fails if a PR has no category. Tags with a `-` (e.g. `v3.0.0-rc.1`) become pre-releases.
+The version lives in the root `package.json` and is shown in Settings. To release, from an up-to-date `main`:
+
+```bash
+npm version minor   # or patch / major
+```
+
+This bumps `package.json` and `package-lock.json`, commits, tags `vX.Y.Z` and pushes. Pushing the tag builds and pushes the Docker image, then creates a GitHub release with notes generated from the PRs merged since the previous tag. The Docker workflow refuses to publish if the tag doesn't match `package.json`, so don't tag by hand.
+
+PRs are grouped by label (Breaking Changes, Features, Bug Fixes, Documentation, Maintenance; see `.github/release.yml`). The label is added from the conventional-commit PR title (`feat:` → Features, `fix:` → Bug Fixes, `feat!:` → Breaking Changes, ...), and the PR Label check fails if a PR has no category. Tags with a `-` (e.g. `v3.0.0-rc.1`) become pre-releases.
 
 ## Environment Variables
 
@@ -195,3 +244,7 @@ Pushing a `v*` tag (e.g. `v2.4.0`) builds and pushes the Docker image, then crea
 - `METRICS_TOKEN` — bearer token required for `/metrics` when enabled (`Authorization: Bearer <token>`). Use a Kubernetes Secret. If unset, a token is generated into `METRICS_TOKEN_FILE` on first start.
 - `METRICS_TOKEN_FILE` — path to the metrics token file, used only when `METRICS_TOKEN` is unset (default: /config/metrics_token.txt)
 - `VITE_API_URL` — build-time API base URL for the frontend (default: /api)
+
+## License
+
+[AGPL-3.0](LICENSE). You can use, modify and self-host Habits freely. If you run a modified version for other people over a network, you must make your source code available to them.

@@ -1,20 +1,22 @@
 {
   "name": "habits-tracker",
-  "version": "1.0.0",
-  "description": "Habit tracking application inspired by everyday.app",
+  "version": "2.5.0",
+  "description": "Self-hosted habit tracker with end-to-end encrypted habit names",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
     "dev": "npm install && npm install --prefix client && concurrently -n backend,frontend -c blue,green \"node --watch src/server.js\" \"npm run dev --prefix client\"",
     "dev:backend": "npm install && node --watch src/server.js",
-    "test": "jest"
+    "test": "jest",
+    "preversion": "test \"$(git branch --show-current)\" = main || (echo \"Release from main only\" && exit 1)",
+    "postversion": "git push --follow-tags"
   },
   "keywords": [
     "habits",
     "tracker"
   ],
   "author": "",
-  "license": "ISC",
+  "license": "AGPL-3.0-only",
   "dependencies": {
     "bcrypt": "^6.0.0",
     "connect-sqlite3": "^0.9.16",
