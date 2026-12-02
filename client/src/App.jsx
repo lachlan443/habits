@@ -8,6 +8,15 @@ import Dashboard from './components/dashboard/Dashboard';
 import HabitDetailView from './components/habit/HabitDetailView';
 import ArchiveView from './components/archive/ArchiveView';
 import SettingsView from './components/settings/SettingsView';
+import MobileHabits from './components/mobile/MobileHabits';
+import ProgressView from './components/mobile/ProgressView';
+import YouView from './components/mobile/YouView';
+import { useIsMobile } from './hooks/useIsMobile';
+
+// Phones get the Day/Week board; wider screens keep the full grid.
+function Home() {
+  return useIsMobile() ? <MobileHabits /> : <Dashboard />;
+}
 
 function App() {
   return (
@@ -20,7 +29,23 @@ function App() {
             path="/"
             element={
               <ProtectedRoute>
-                <Dashboard />
+                <Home />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/progress"
+            element={
+              <ProtectedRoute>
+                <ProgressView />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/you"
+            element={
+              <ProtectedRoute>
+                <YouView />
               </ProtectedRoute>
             }
           />

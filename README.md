@@ -10,6 +10,7 @@ A habit tracking application inspired by everyday.app, built with Express.js, Re
 - Streak tracking (current and longest streaks)
 - Completion rate statistics
 - Color-coded habits
+- Phone layout: bottom tabs (Habits, Progress, You) with a Day / Week toggle on the board
 - Archive and delete habits
 - End-to-end encrypted habit names — the server stores only ciphertext and cannot read user data without their password
 
@@ -108,6 +109,15 @@ Click any habit name to see current streak, longest streak, total completions, a
 ### Managing Habits
 
 Click "⋯" next to a habit to edit, archive, or delete it.
+
+### On a phone
+
+Below 640px wide the app switches to a phone layout; wider screens keep the grid above.
+
+- **Habits** has a **Day / Week** toggle. Day is a checklist for one day with a strip of the last week to switch days, and **Skip rest of day** marks everything still open as skipped. Week shows each habit's seven days.
+- Tap a circle to cycle done, skipped and clear. Skipped days keep a streak going without adding to it.
+- **Progress** shows a month calendar or the last 12 months, for all habits or one. Tap a day to open it on the board; with one habit selected you can edit or archive it.
+- **You** holds archived habits, account settings and log out.
 
 ## API
 

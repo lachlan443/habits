@@ -81,7 +81,7 @@ function HabitEditModal({ habit, onClose, onUpdated, onDeleted }) {
       onClick={onClose}
     >
       <div
-        className="bg-white p-8 rounded-lg shadow-[0_8px_32px_rgba(0,0,0,0.2)] w-full max-w-[500px] max-h-[90vh] overflow-y-auto"
+        className="bg-white p-5 sm:p-8 rounded-lg shadow-[0_8px_32px_rgba(0,0,0,0.2)] w-[calc(100%-32px)] sm:w-full max-w-[500px] max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <h2 className="m-0 mb-6 text-2xl text-ink">Edit Habit</h2>
