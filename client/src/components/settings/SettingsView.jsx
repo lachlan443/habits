@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../common/Header';
+import BiometricSettings from './BiometricSettings';
 import { useAuth } from '../../context/AuthContext';
 import { authService } from '../../services/authService';
 import { getTimezoneList } from '../../utils/timezoneUtils';
@@ -226,6 +227,8 @@ function SettingsView() {
             <button type="submit" className={btnSave}>Save</button>
           </form>
         </div>
+
+        <BiometricSettings />
 
         <div className={`${sectionClass} border border-danger/30`}>
           <h3 className="m-0 mb-1 text-lg font-semibold text-danger">Delete Account</h3>

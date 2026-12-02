@@ -14,7 +14,7 @@ jobs:
 
       - uses: actions/setup-node@v6
         with:
-          node-version: 20
+          node-version: 22
           cache: 'npm'
 
       - name: Install dependencies
@@ -22,6 +22,12 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+      - name: Install client dependencies
+        run: npm ci --prefix client
+
+      - name: Run client tests
+        run: npm test --prefix client
 
   build:
     runs-on: ubuntu-latest

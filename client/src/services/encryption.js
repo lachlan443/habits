@@ -33,6 +33,12 @@ export async function importRawKey(rawBytes) {
   return crypto.subtle.importKey('raw', rawBytes, { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']);
 }
 
+// For keys kept on the device: the browser can use it, but no script can read
+// the raw bytes back out (exportKey throws).
+export async function importNonExtractableKey(rawBytes) {
+  return crypto.subtle.importKey('raw', rawBytes, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+}
+
 async function encryptWithKey(plaintext, cryptoKey) {
   const iv = crypto.getRandomValues(new Uint8Array(IV_LENGTH));
   const ciphertext = await crypto.subtle.encrypt(

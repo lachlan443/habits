@@ -90,6 +90,26 @@ Each user has a random master key generated at signup. The master key is encrypt
 
 Password changes re-wrap the master key with the new password — existing habits are never re-encrypted and no data is lost.
 
+## Install as an app
+
+Habits can be installed to your home screen and opens full screen like a native app. It still needs a connection: offline support is planned but not part of this.
+
+- **iPhone / iPad:** open Habits in Safari, tap Share → **Add to Home Screen**.
+- **Android / desktop Chrome or Edge:** use the install icon in the address bar or **Install app** in the menu. This needs HTTPS.
+
+The installed app remembers your unlock on that device, so it opens without your password until you log out (the login itself still lasts 7 days). A normal browser tab works as before: closing the tab locks it.
+
+### Face ID unlock (optional)
+
+In **Settings → Face ID unlock** you can unlock with Face ID / Touch ID instead of your password. Your password always works as a fallback.
+
+- **Key protection (iOS 18+, recent Android and macOS):** the encryption key stored on the device can only be unlocked with Face ID.
+- **Lock only (e.g. iOS 17):** Face ID guards opening the app, but the key is still stored on the device. Settings shows which one you have. After updating iOS, turn Face ID off and on again to get key protection.
+- Needs HTTPS (or `localhost`); the option is hidden on plain-HTTP addresses.
+- Logging out removes the stored key. The passkey may stay in your keychain, but it is useless on its own and can be deleted in your password settings.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md#per-device-unlock-installed-app-and-face-id) for details.
+
 ## Usage
 
 ### Creating Habits

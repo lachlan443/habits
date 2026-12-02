@@ -2,6 +2,8 @@ const DB_NAME = 'habits-key-cache';
 const STORE_NAME = 'keys';
 const SESSION_KEY_STORAGE = 'habits_session_key';
 const CACHE_BLOB_ID = 'master_key_blob';
+// Per-device unlock entry written by deviceUnlock.js (installed app / Face ID).
+export const DEVICE_UNLOCK_ID = 'device_unlock';
 
 function openDB() {
   return new Promise((resolve, reject) => {
@@ -9,6 +11,37 @@ function openDB() {
     req.onupgradeneeded = (e) => e.target.result.createObjectStore(STORE_NAME);
     req.onsuccess = (e) => resolve(e.target.result);
     req.onerror = () => reject(req.error);
+  });
+}
+
+// Small helpers so other services (deviceUnlock.js) share this database.
+export async function idbGet(id) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const req = tx.objectStore(STORE_NAME).get(id);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+export async function idbPut(id, value) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).put(value, id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+export async function idbDelete(id) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
   });
 }
 
@@ -65,17 +98,24 @@ export async function readCache() {
   }
 }
 
-export async function clearCache() {
+// Forget the tab-session copy only (used when the app re-locks). The
+// per-device entry is kept.
+export async function clearSessionCache() {
   sessionStorage.removeItem(SESSION_KEY_STORAGE);
   try {
-    const db = await openDB();
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).delete(CACHE_BLOB_ID);
-      tx.oncomplete = resolve;
-      tx.onerror = () => reject(tx.error);
-    });
+    await idbDelete(CACHE_BLOB_ID);
   } catch {
     // ignore
+  }
+}
+
+export async function clearCache() {
+  sessionStorage.removeItem(SESSION_KEY_STORAGE);
+  for (const id of [CACHE_BLOB_ID, DEVICE_UNLOCK_ID]) {
+    try {
+      await idbDelete(id);
+    } catch {
+      // ignore
+    }
   }
 }
