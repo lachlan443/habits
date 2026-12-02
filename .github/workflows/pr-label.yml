@@ -1,0 +1,69 @@
+name: PR Label
+
+# Adds a release-notes category label from the conventional-commit PR title
+# (see .github/release.yml), then fails if the PR still has no category label.
+#
+# pull_request_target is used so the token can label Dependabot PRs. It is safe
+# here because this workflow never checks out or runs code from the PR.
+on:
+  pull_request_target:
+    types: [opened, edited, reopened, synchronize, labeled, unlabeled]
+
+concurrency:
+  group: pr-label-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  label:
+    name: Release notes category
+    runs-on: ubuntu-latest
+    steps:
+      - name: Label from title, require a category
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const CATEGORY_LABELS = ['breaking', 'enhancement', 'bug', 'documentation', 'chore'];
+            const TYPE_TO_LABEL = {
+              feat: 'enhancement',
+              fix: 'bug',
+              docs: 'documentation',
+              chore: 'chore',
+              ci: 'chore',
+              build: 'chore',
+              refactor: 'chore',
+              test: 'chore',
+              perf: 'chore',
+              style: 'chore',
+              revert: 'chore',
+            };
+
+            const pr = context.payload.pull_request;
+            const current = pr.labels.map((l) => l.name);
+
+            // A category label set by hand wins over the title.
+            if (!current.some((l) => CATEGORY_LABELS.includes(l))) {
+              const match = /^(\w+)(\([^)]*\))?(!)?:/.exec(pr.title);
+              let label = null;
+              if (match) {
+                label = match[3] ? 'breaking' : TYPE_TO_LABEL[match[1].toLowerCase()] || null;
+              }
+              if (label) {
+                await github.rest.issues.addLabels({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: pr.number,
+                  labels: [label],
+                });
+                core.info(`Added label "${label}" from the PR title.`);
+                return;
+              }
+              core.setFailed(
+                'No release-notes category. Use a conventional-commit title (feat:, fix:, docs:, chore:, ci:, build:, ' +
+                'refactor:, test:, perf:; add ! for breaking, e.g. feat(db)!:) or add one of these labels: ' +
+                CATEGORY_LABELS.join(', ')
+              );
+            }

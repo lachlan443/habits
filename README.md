@@ -147,6 +147,10 @@ k6 run -e BASE_URL=http://localhost:7161 loadtest/habits.js
 
 PBKDF2 runs in the browser, so the server load is bcrypt login plus API/DB work. Auth endpoints are rate limited (20 per 15 minutes per IP), so keep `PEAK_VUS` under 19 and restart the server between runs.
 
+## Releases
+
+Pushing a `v*` tag (e.g. `v2.4.0`) builds and pushes the Docker image, then creates a GitHub release with notes generated from the PRs merged since the previous tag. PRs are grouped by label (Breaking Changes, Features, Bug Fixes, Documentation, Maintenance; see `.github/release.yml`). The label is added from the conventional-commit PR title (`feat:` → Features, `fix:` → Bug Fixes, `feat!:` → Breaking Changes, ...), and the PR Label check fails if a PR has no category. Tags with a `-` (e.g. `v3.0.0-rc.1`) become pre-releases.
+
 ## Environment Variables
 
 - `NODE_ENV` — production/development

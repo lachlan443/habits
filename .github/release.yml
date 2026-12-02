@@ -1,0 +1,28 @@
+# Categories for GitHub's generated release notes. Each merged PR goes under
+# the first heading whose label it has. Labels are added automatically from
+# the PR title prefix by .github/workflows/pr-label.yml.
+changelog:
+  exclude:
+    labels:
+      - duplicate
+      - invalid
+      - wontfix
+  categories:
+    - title: Breaking Changes
+      labels:
+        - breaking
+    - title: Features
+      labels:
+        - enhancement
+    - title: Bug Fixes
+      labels:
+        - bug
+    - title: Documentation
+      labels:
+        - documentation
+    - title: Maintenance
+      labels:
+        - chore
+    - title: Other Changes
+      labels:
+        - "*"
