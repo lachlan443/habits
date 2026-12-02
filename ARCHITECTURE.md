@@ -126,7 +126,24 @@ Logout:
   - Clear Zustand state
 ```
 
-**Why split storage?** An attacker needs both the IndexedDB blob (persistent) and the session_key (tab-scoped, cleared on close) to reconstruct the master key. Neither piece is useful on its own.
+**Why split storage?** An attacker needs both the IndexedDB blob (persistent) and the session_key (tab-scoped, cleared on close) to reconstruct the master key. Neither piece is useful on its own. In practice this gives "lock on tab close" and leaves nothing usable on disk afterwards; it does not protect against script running in the open tab (see Threat Model).
+
+### Per-device unlock (installed app and Face ID)
+
+iOS kills home-screen apps often, which clears sessionStorage, so the session-only cache above would ask for the password on almost every launch. `client/src/services/deviceUnlock.js` keeps one extra entry, `device_unlock`, in the same IndexedDB store. It is tied to the user id (an entry for another user is deleted, not used) and removed on logout. It is client-only: nothing is sent to the server.
+
+| Mode | When | Stored on the device | Launch |
+|---|---|---|---|
+| (none) | Browser tab, Face ID off | Only the session cache above | Password after tab close, as before |
+| `remember` | Installed app (`display-mode: standalone`), Face ID off | Master key as a **non-extractable** CryptoKey | Opens without the password |
+| `lock` | Face ID on, device has no WebAuthn PRF (e.g. iOS 17) | Non-extractable master key + passkey credential id | Face ID prompt, then the stored key is used |
+| `prf` | Face ID on, device supports PRF (iOS 18+, recent Android/macOS) | `AES-GCM(master_key, HKDF(PRF output, salt))` + credential id + salt. No usable key | Face ID returns the PRF output, which unwraps the key |
+
+- A non-extractable key can be used by the page but its bytes cannot be read back by script (`exportKey` throws). The browser still keeps the key material in its storage files.
+- Turning Face ID on asks for the password (to recover the master key bytes), then creates a platform passkey with `userVerification: 'required'` and the PRF extension. If PRF output comes back the entry is `prf`; otherwise `lock`. Turning it off falls back to `remember` in the installed app, or to session-only in a tab.
+- `lock` and `prf` re-lock after the app has been in the background for 5 minutes. A refresh within the same session does not prompt again.
+- Face ID needs a secure context (HTTPS or localhost). The passkey syncs via the platform keychain but is useless without this device's entry. Logout cannot delete the passkey itself; a leftover one is harmless.
+- Changing the password does not affect these entries, because the master key does not change.
 
 ---
 
@@ -280,10 +297,12 @@ clearCacheEntry(): Promise<void>
 - **Server operator** — cannot read habit names without user's plaintext password
 - **Session token theft** — attacker with session cookie cannot decrypt habits (needs password to derive master key)
 - **Network eavesdropping** — HTTPS protects password and encrypted data in transit
+- **Stored key at rest with Face ID key protection (`prf`)** — what is stored on the device cannot be decrypted without Face ID on that device
 
 ### Not Protected Against
 - **Compromised client device** — malware with OS-level access can read memory or keylog
 - **XSS** — injected JS can read master key from memory or sessionStorage
+- **Someone holding the unlocked device (installed app)** — in `remember` mode they can open the app. Face ID stops this. In Face ID **lock** mode (devices without PRF) Face ID only guards opening the app: the stored key still works for anyone who can reach the app's storage or run code in the page. Only Face ID **key protection** (`prf`) makes the stored key useless without Face ID
 - **Forgotten password** — master key is unrecoverable without the password (by design)
 - **Weak passwords** — PBKDF2 with 600k iterations slows brute force but does not prevent it
 
