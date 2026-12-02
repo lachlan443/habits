@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect, useContext } from 'react';
+import React, { createContext, useState, useEffect, useContext, useRef } from 'react';
 import { authService } from '../services/authService';
 import {
   generateSalt,
@@ -187,17 +187,35 @@ export function AuthProvider({ children }) {
     setNeedsKeyRestore(true);
   };
 
-  // Settings: turn Face ID on. Asks for the password to get the key bytes.
-  const enableBiometric = async (password) => {
-    let masterKeyBytes;
+  // Settings: turn Face ID on, in two steps. iOS only shows the Face ID prompt
+  // straight after a tap, and checking the password takes about a second, so
+  // the password is checked first and the passkey is created on a second tap.
+  const pendingEnrollBytes = useRef(null);
+
+  const prepareBiometric = async (password) => {
     try {
-      masterKeyBytes = await masterKeyBytesFromPassword(password);
+      pendingEnrollBytes.current = await masterKeyBytesFromPassword(password);
     } catch {
       throw new Error('Incorrect password');
     }
-    const mode = await enroll({ masterKeyBytes, userId: user.id, username: user.username });
-    setDeviceMode(mode);
-    return mode;
+  };
+
+  const enableBiometric = async () => {
+    const masterKeyBytes = pendingEnrollBytes.current;
+    if (!masterKeyBytes) throw new Error('Confirm your password first');
+    try {
+      const mode = await enroll({ masterKeyBytes, userId: user.id, username: user.username });
+      setDeviceMode(mode);
+      return mode;
+    } finally {
+      masterKeyBytes.fill(0);
+      pendingEnrollBytes.current = null;
+    }
+  };
+
+  const cancelBiometric = () => {
+    pendingEnrollBytes.current?.fill(0);
+    pendingEnrollBytes.current = null;
   };
 
   const disableBiometric = async () => {
@@ -221,7 +239,9 @@ export function AuthProvider({ children }) {
     unlockWithPassword,
     unlockWithBiometric,
     usePasswordInstead,
+    prepareBiometric,
     enableBiometric,
+    cancelBiometric,
     disableBiometric,
     updateUser,
     preferences,
