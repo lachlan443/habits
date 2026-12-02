@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import BiometricUnlockScreen from './BiometricUnlockScreen';
 
 function UnlockScreen() {
   const { unlockWithPassword, logout, user } = useAuth();
@@ -59,7 +60,7 @@ function UnlockScreen() {
 }
 
 function ProtectedRoute({ children }) {
-  const { user, loading, needsKeyRestore } = useAuth();
+  const { user, loading, needsKeyRestore, needsBiometricUnlock } = useAuth();
 
   if (loading) {
     return (
@@ -71,6 +72,10 @@ function ProtectedRoute({ children }) {
 
   if (!user) {
     return <Navigate to="/login" />;
+  }
+
+  if (needsBiometricUnlock) {
+    return <BiometricUnlockScreen />;
   }
 
   if (needsKeyRestore) {
