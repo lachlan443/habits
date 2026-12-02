@@ -5,12 +5,7 @@ import BiometricSettings from './BiometricSettings';
 import { useAuth } from '../../context/AuthContext';
 import { authService } from '../../services/authService';
 import { getTimezoneList } from '../../utils/timezoneUtils';
-import {
-  generateSalt,
-  derivePasswordKey,
-  encryptMasterKey,
-  decryptMasterKey
-} from '../../services/encryption';
+import { changePassword, validateNewPassword, WrongPasswordError } from '../../services/accountActions';
 
 function SettingsView() {
   const { user, masterKey, updateUser, logout } = useAuth();
@@ -72,39 +67,22 @@ function SettingsView() {
     setError('');
     setSuccess('');
 
-    if (!oldPassword || !newPassword || !confirmPassword) {
-      setError('Please fill in all password fields');
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      setError('Passwords do not match');
-      return;
-    }
-    if (newPassword.length < 8) {
-      setError('Password must be at least 8 characters');
+    const invalid = validateNewPassword(oldPassword, newPassword, confirmPassword);
+    if (invalid) {
+      setError(invalid);
       return;
     }
 
     try {
-      // Get current encryption data to verify old password
-      const keyData = await authService.getKey();
-
-      // Verify old password by attempting to decrypt master key
-      const oldPasswordKey = await derivePasswordKey(oldPassword, keyData.encryption_salt);
-      let masterKeyBytes;
       try {
-        masterKeyBytes = await decryptMasterKey(keyData.encrypted_master_key, oldPasswordKey);
-      } catch {
-        setError('Current password is incorrect');
-        return;
+        await changePassword(oldPassword, newPassword);
+      } catch (err) {
+        if (err instanceof WrongPasswordError) {
+          setError(err.message);
+          return;
+        }
+        throw err;
       }
-
-      // Re-wrap master key with new password
-      const newSalt = generateSalt();
-      const newPasswordKey = await derivePasswordKey(newPassword, newSalt);
-      const newEncryptedMasterKey = await encryptMasterKey(masterKeyBytes, newPasswordKey);
-
-      await authService.changePassword(oldPassword, newPassword, newSalt, newEncryptedMasterKey);
       setSuccess('Password changed successfully');
       setOldPassword('');
       setNewPassword('');

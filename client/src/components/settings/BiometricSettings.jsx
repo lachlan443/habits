@@ -2,15 +2,27 @@ import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { isBiometricAvailable, biometricLabel } from '../../services/deviceUnlock';
 
-const fieldLabelClass = "block mb-1.5 text-ink-muted text-sm font-medium";
-const inputClass = "w-full px-3 py-2.5 border border-line rounded text-sm box-border transition-colors focus:outline-none focus:border-brand";
-const sectionClass = "bg-white rounded-sm p-6 shadow-[0_1px_2px_rgba(0,0,0,0.05)] mb-4";
-const btnSave = "px-5 py-2.5 bg-brand text-white border-none rounded text-sm font-medium cursor-pointer transition-colors hover:bg-brand-hover disabled:opacity-60 disabled:cursor-not-allowed";
-const btnSecondary = "px-5 py-2.5 bg-white text-ink border border-line rounded text-sm font-medium cursor-pointer transition-colors hover:bg-surface-hover disabled:opacity-60 disabled:cursor-not-allowed";
+const DESKTOP = {
+  fieldLabelClass: "block mb-1.5 text-ink-muted text-sm font-medium",
+  inputClass: "w-full px-3 py-2.5 border border-line rounded text-sm box-border transition-colors focus:outline-none focus:border-brand",
+  sectionClass: "bg-white rounded-sm p-6 shadow-[0_1px_2px_rgba(0,0,0,0.05)] mb-4",
+  btnSave: "px-5 py-2.5 bg-brand text-white border-none rounded text-sm font-medium cursor-pointer transition-colors hover:bg-brand-hover disabled:opacity-60 disabled:cursor-not-allowed",
+  btnSecondary: "px-5 py-2.5 bg-white text-ink border border-line rounded text-sm font-medium cursor-pointer transition-colors hover:bg-surface-hover disabled:opacity-60 disabled:cursor-not-allowed"
+};
+
+// Phone layout: same section, styled like the rest of the You screens.
+const MOBILE = {
+  fieldLabelClass: "block mb-1.5 text-[13px] font-semibold text-[#6B6B6B]",
+  inputClass: "w-full h-12 px-3.5 rounded-xl border border-[#DDDDDD] bg-white text-base box-border focus:outline-none focus:border-[#2E7D32]",
+  sectionClass: "bg-white border border-[#E5E5E5] rounded-2xl p-4",
+  btnSave: "h-12 px-5 rounded-xl border-0 bg-[#2E7D32] text-white text-[15px] font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-default",
+  btnSecondary: "h-12 px-5 rounded-xl border border-[#DDDDDD] bg-white text-[#1B1B1B] text-[15px] font-semibold cursor-pointer disabled:opacity-50"
+};
 
 // Settings section for Face ID unlock on this device. Hidden when the device
 // has no platform authenticator or the page is not served over HTTPS.
-function BiometricSettings() {
+function BiometricSettings({ variant = 'desktop' }) {
+  const { fieldLabelClass, inputClass, sectionClass, btnSave, btnSecondary } = variant === 'mobile' ? MOBILE : DESKTOP;
   const { deviceMode, prepareBiometric, enableBiometric, cancelBiometric, disableBiometric } = useAuth();
   const [available, setAvailable] = useState(false);
   // idle -> password -> confirm (password checked, waiting for the Face ID tap)

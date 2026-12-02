@@ -136,8 +136,9 @@ Below 640px wide the app switches to a phone layout; wider screens keep the grid
 
 - **Habits** has a **Day / Week** toggle. Day is a checklist for one day with a strip of the last week to switch days, and **Skip rest of day** marks everything still open as skipped. Week shows each habit's seven days.
 - Tap a circle to cycle done, skipped and clear. Skipped days keep a streak going without adding to it.
-- **Progress** shows a month calendar or the last 12 months, for all habits or one. Tap a day to open it on the board; with one habit selected you can edit or archive it.
-- **You** holds archived habits, account settings and log out.
+- Tap a habit's name to open its history (month or year, streaks, edit, archive or restore). Screens below a tab have a back button.
+- **Progress** shows a month calendar or the last 12 months, for all habits or one. Tap a day to open it on the board.
+- **You** holds archived habits, and one screen each for username, timezone, password, Face ID (when the device supports it) and deleting the account.
 
 ## API
 

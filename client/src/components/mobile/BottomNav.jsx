@@ -39,7 +39,7 @@ function BottomNav() {
   return (
     <nav
       aria-label="Main"
-      className="fixed left-0 right-0 bottom-0 z-[1500] bg-white border-t border-[#E4E4DE] grid grid-cols-3 pb-[env(safe-area-inset-bottom)]"
+      className="fixed left-0 right-0 bottom-0 z-[1500] bg-white border-t border-[#E5E5E5] grid grid-cols-3 pb-[env(safe-area-inset-bottom)]"
     >
       {TABS.map(t => {
         const on = t.to === active;
@@ -48,7 +48,7 @@ function BottomNav() {
             key={t.to}
             to={t.to}
             aria-current={on ? 'page' : undefined}
-            className={`h-16 flex flex-col items-center justify-center gap-1 text-[11px] no-underline ${on ? 'text-[#1B5E20] font-bold' : 'text-[#5F5F5A] font-medium'}`}
+            className={`h-16 flex flex-col items-center justify-center gap-1 text-[11px] no-underline ${on ? 'text-[#1B5E20] font-bold' : 'text-[#6B6B6B] font-medium'}`}
           >
             <span className={`w-14 h-[30px] rounded-full flex items-center justify-center ${on ? 'bg-[#E8F5E9]' : ''}`}>
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

@@ -26,9 +26,9 @@ function LoginForm() {
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-surface-hover p-4">
-      <div className="bg-white p-8 sm:p-10 rounded-lg shadow-[0_2px_10px_rgba(0,0,0,0.1)] w-full max-w-md">
-        <h1 className="m-0 mb-2 text-2xl font-semibold text-brand">habits</h1>
+    <div className="flex justify-center items-start sm:items-center min-h-screen bg-white sm:bg-surface-hover px-5 pt-[calc(48px+env(safe-area-inset-top))] pb-6 sm:p-4">
+      <div className="bg-white p-0 sm:p-10 sm:rounded-lg sm:shadow-[0_2px_10px_rgba(0,0,0,0.1)] w-full max-w-md">
+        <h1 className="m-0 mb-2 text-2xl font-semibold text-brand-dark sm:text-brand">habits</h1>
         <h2 className="m-0 mb-8 text-xl font-medium text-ink">Login</h2>
 
         <form onSubmit={handleSubmit}>
@@ -49,7 +49,7 @@ function LoginForm() {
               onChange={(e) => setUsername(e.target.value)}
               required
               autoFocus
-              className="w-full px-3 py-2.5 border border-line rounded text-sm box-border transition-colors focus:outline-none focus:border-brand"
+              className="w-full px-3 py-3 sm:py-2.5 border border-line rounded-lg sm:rounded text-base sm:text-sm box-border transition-colors focus:outline-none focus:border-brand"
             />
           </div>
 
@@ -63,14 +63,14 @@ function LoginForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="w-full px-3 py-2.5 border border-line rounded text-sm box-border transition-colors focus:outline-none focus:border-brand"
+              className="w-full px-3 py-3 sm:py-2.5 border border-line rounded-lg sm:rounded text-base sm:text-sm box-border transition-colors focus:outline-none focus:border-brand"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 bg-brand text-white rounded text-base font-medium cursor-pointer transition-colors hover:bg-brand-hover disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full py-3 bg-brand-dark sm:bg-brand text-white rounded-lg sm:rounded text-base font-medium cursor-pointer transition-colors hover:bg-brand-hover disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {loading ? 'Logging in...' : 'Login'}
           </button>

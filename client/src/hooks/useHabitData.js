@@ -8,7 +8,7 @@ import { withStatus } from '../utils/habitDayUtils';
  * Active habits plus their completions between fromStr and toStr
  * (YYYY-MM-DD), with optimistic status changes for the phone screens.
  */
-export function useHabitData(fromStr, toStr) {
+export function useHabitData(fromStr, toStr, { includeArchived = false } = {}) {
   const { masterKey } = useAuth();
   const [habits, setHabits] = useState([]);
   const [completions, setCompletions] = useState([]);
@@ -20,7 +20,7 @@ export function useHabitData(fromStr, toStr) {
     const id = ++requestId.current;
     try {
       const [h, c, t] = await Promise.all([
-        habitService.getHabits(masterKey, false),
+        habitService.getHabits(masterKey, includeArchived),
         completionService.getCompletions(fromStr, toStr),
         completionService.getTotalCompletions()
       ]);
@@ -33,7 +33,7 @@ export function useHabitData(fromStr, toStr) {
     } finally {
       if (id === requestId.current) setLoading(false);
     }
-  }, [masterKey, fromStr, toStr]);
+  }, [masterKey, fromStr, toStr, includeArchived]);
 
   useEffect(() => {
     load();

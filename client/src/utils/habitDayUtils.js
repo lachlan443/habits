@@ -31,7 +31,16 @@ export function withStatus(completions, habitId, dateStr, status) {
   return status ? [...rest, { habit_id: habitId, date: dateStr, status }] : rest;
 }
 
-/** How many habits were due, done and skipped on a date. */
+/** True when the date is before the day the habit was created. */
+export function beforeCreated(habit, dateStr) {
+  const created = typeof habit.created_at === 'string' ? habit.created_at.slice(0, 10) : '';
+  return created !== '' && dateStr < created;
+}
+
+/**
+ * How many habits were due, done and skipped on a date. A habit isn't due
+ * before it was created, unless it was checked off that day anyway.
+ */
 export function dayCounts(habits, statusMap, date) {
   const dateStr = formatDate(date);
   let due = 0;
@@ -39,8 +48,9 @@ export function dayCounts(habits, statusMap, date) {
   let skipped = 0;
   habits.forEach(h => {
     if (!isHabitApplicable(h, date)) return;
-    due++;
     const s = statusMap.get(completionKey(h.id, dateStr));
+    if (!s && beforeCreated(h, dateStr)) return;
+    due++;
     if (s === 'completed') done++;
     else if (s === 'skipped') skipped++;
   });

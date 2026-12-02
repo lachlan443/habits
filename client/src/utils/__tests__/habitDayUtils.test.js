@@ -37,6 +37,15 @@ describe('dayCounts', () => {
   it('counts due, done, skipped and left', () => {
     expect(dayCounts([daily, weekdays], map, wed)).toEqual({ due: 2, done: 1, skipped: 1, left: 0 });
   });
+  it("doesn't count a habit as due before it was created", () => {
+    const fresh = { id: 3, frequency_type: 'daily', created_at: '2026-12-02 09:00:00' };
+    expect(dayCounts([fresh], map, new Date(2026, 11, 1))).toEqual({ due: 0, done: 0, skipped: 0, left: 0 });
+    expect(dayCounts([fresh], map, wed)).toEqual({ due: 1, done: 0, skipped: 0, left: 1 });
+  });
+  it('still counts a check-in made before the creation date', () => {
+    const fresh = { id: 1, frequency_type: 'daily', created_at: '2026-12-05 09:00:00' };
+    expect(dayCounts([fresh], map, wed)).toEqual({ due: 1, done: 1, skipped: 0, left: 0 });
+  });
   it('ignores habits not scheduled that day', () => {
     expect(dayCounts([daily, weekdays], map, sat)).toEqual({ due: 1, done: 0, skipped: 0, left: 1 });
   });
