@@ -1,6 +1,6 @@
 {
   "name": "habits-tracker",
-  "version": "2.6.0",
+  "version": "2.6.1",
   "description": "Self-hosted habit tracker with end-to-end encrypted habit names",
   "main": "src/server.js",
   "scripts": {
