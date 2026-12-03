@@ -3,10 +3,13 @@ name: PR Label
 # Adds a release-notes category label from the conventional-commit PR title
 # (see .github/release.yml), then fails if the PR still has no category label.
 #
-# pull_request_target is used so the token can label Dependabot PRs. It is safe
-# here because this workflow never checks out or runs code from the PR.
+# Runs on pull_request: GitHub now blocks pull_request_target on public repos
+# by default. The token can label PRs from branches in this repo. Dependabot
+# PRs get their category label from .github/dependabot.yml, and PRs from forks
+# (read-only token) fail with a message asking a maintainer to add the label,
+# which re-runs this check.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened, synchronize, labeled, unlabeled]
 
 concurrency:
@@ -52,12 +55,20 @@ jobs:
                 label = match[3] ? 'breaking' : TYPE_TO_LABEL[match[1].toLowerCase()] || null;
               }
               if (label) {
-                await github.rest.issues.addLabels({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  issue_number: pr.number,
-                  labels: [label],
-                });
+                try {
+                  await github.rest.issues.addLabels({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    issue_number: pr.number,
+                    labels: [label],
+                  });
+                } catch (error) {
+                  if (error.status !== 403) throw error;
+                  core.setFailed(
+                    `This PR's token can't add labels (e.g. a PR from a fork). A maintainer should add the "${label}" label.`
+                  );
+                  return;
+                }
                 core.info(`Added label "${label}" from the PR title.`);
                 return;
               }

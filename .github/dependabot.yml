@@ -4,13 +4,25 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Release-notes category, so the PR Label check passes without a write token.
+    labels:
+      - dependencies
+      - chore
 
   - package-ecosystem: npm
     directory: /client
     schedule:
       interval: weekly
+    # Release-notes category, so the PR Label check passes without a write token.
+    labels:
+      - dependencies
+      - chore
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    # Release-notes category, so the PR Label check passes without a write token.
+    labels:
+      - dependencies
+      - chore
