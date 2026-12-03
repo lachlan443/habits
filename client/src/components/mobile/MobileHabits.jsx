@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import BottomNav from './BottomNav';
 import { MobileTitle, TrophyCount, Segmented, HabitCircle, Chevron, IconButton, LoadingScreen } from './MobileUI';
 import HabitCreateModal from '../habit/HabitCreateModal';
+import { ErrorState, Toast } from '../common/ErrorState';
 import { useAuth } from '../../context/AuthContext';
 import { useHabitData } from '../../hooks/useHabitData';
 import { addDays, formatDate } from '../../utils/dateUtils';
@@ -52,7 +53,7 @@ function MobileHabits() {
   const weekStart = addDays(startOfWeekMonday(today), -7 * weeksBack);
   const fromDate = strip[0] < weekStart ? strip[0] : weekStart;
 
-  const { habits, completions, total, loading, reload, setStatus, skipAll } =
+  const { habits, completions, total, loading, error, actionError, reload, setStatus, skipAll } =
     useHabitData(formatDate(fromDate), todayStr);
   const statusMap = useMemo(() => buildStatusMap(completions), [completions]);
 
@@ -101,8 +102,11 @@ function MobileHabits() {
         />
       </MobileTitle>
 
+      <Toast>{actionError}</Toast>
       <main className="px-4 pb-28">
-        {loading ? <LoadingScreen /> : habits.length === 0 ? (
+        {loading ? <LoadingScreen /> : error && habits.length === 0 ? (
+          <ErrorState onRetry={reload} />
+        ) : habits.length === 0 ? (
           <EmptyState onCreate={() => setShowCreate(true)} />
         ) : view === 'day' ? (
           <DayView

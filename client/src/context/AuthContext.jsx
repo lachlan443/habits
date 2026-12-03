@@ -1,5 +1,6 @@
 import React, { createContext, useState, useEffect, useContext, useRef } from 'react';
 import { authService } from '../services/authService';
+import { isNetworkError, UNAUTHORIZED_EVENT } from '../services/api';
 import {
   generateSalt,
   generateMasterKey,
@@ -33,6 +34,9 @@ export function AuthProvider({ children }) {
   // Per-device unlock mode: null (session only), 'remember', 'lock' or 'prf'.
   const [deviceMode, setDeviceMode] = useState(null);
   const [loading, setLoading] = useState(true);
+  // The server couldn't be reached while checking the session. Not the same as
+  // being logged out: the session may be fine, so show an offline screen.
+  const [connectionError, setConnectionError] = useState(false);
   const [preferences, setPreferences] = useState(DEFAULT_PREFERENCES);
 
   useEffect(() => {
@@ -77,12 +81,42 @@ export function AuthProvider({ children }) {
       } else {
         setNeedsKeyRestore(true);
       }
-    } catch {
-      // No active session — stay logged out
+      setConnectionError(false);
+    } catch (error) {
+      // Unreachable server: keep the user unknown, not logged out. Any real
+      // answer (401 and so on) means no active session, so stay logged out.
+      setConnectionError(isNetworkError(error));
     } finally {
       setLoading(false);
     }
   };
+
+  const retryAuth = async () => {
+    setLoading(true);
+    await checkAuth();
+  };
+
+  // Try again as soon as the device is back online.
+  useEffect(() => {
+    if (!connectionError) return undefined;
+    const onOnline = () => { retryAuth(); };
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, [connectionError]);
+
+  // The session expired while the app was open: drop it from memory so
+  // ProtectedRoute sends the user to login, instead of screens showing empty
+  // data. Stored keys are left alone, the same as an expired session on launch.
+  useEffect(() => {
+    const onUnauthorized = () => {
+      setMasterKey(null);
+      setUser(null);
+      setNeedsKeyRestore(false);
+      setNeedsBiometricUnlock(false);
+    };
+    window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
+  }, []);
 
   // Re-lock Face ID modes when the app comes back after a while in the background.
   useEffect(() => {
@@ -233,6 +267,8 @@ export function AuthProvider({ children }) {
     needsBiometricUnlock,
     deviceMode,
     loading,
+    connectionError,
+    retryAuth,
     login,
     signup,
     logout,

@@ -10,7 +10,14 @@ The work is split into two phases.
 - Optional Face ID unlock: **key protection** via WebAuthn PRF where supported (iOS 18+), otherwise **lock only** (e.g. iOS 17). Password is always the fallback.
 - Details: `ARCHITECTURE.md` → "Per-device unlock".
 
-**Phase 2: offline-first (not started).** Everything below from "What Breaks or Needs Rework" onwards still applies: service worker (#98), local store (#100), outbox (#101), stats on the client (#102), sync endpoints and UUIDs (#103/#104, after #90), offline password unlock (#105) and expired sessions (#106). Face ID and the unlock policy are already settled by phase 1.
+**App shell service worker (done in the PR that closes #98 and #131).** The app opens from the device instead of waiting on the server.
+- `vite-plugin-pwa` precaches the built app shell (HTML, JS, CSS, icons, manifest). Client routes fall back to the cached `index.html`; `/api/*` and `/metrics` are excluded.
+- **API calls are never cached.** Habit data still comes from the server on every load; that changes with #100.
+- **Updates:** a new release is downloaded in the background (checked on launch and when the app returns to the foreground, at most every 30 minutes). It is applied when the app comes back after 5 minutes in the background or on the next launch; meanwhile an "Update available · Reload" pill is shown. It never reloads while the app is in use.
+- **Failures are visible:** an offline screen instead of the login page when the server can't be reached, "Can't reach the server" + Retry instead of empty states, and failed check-ins are rolled back with a message.
+- **Kill switch:** if the service worker ever has to be removed, ship a `sw.js` at the same path that unregisters itself and clears its caches. Simply deleting `sw.js` would leave existing installs running the last cached build.
+
+**Phase 2: offline-first (not started).** Everything below from "What Breaks or Needs Rework" onwards still applies: local store (#100), outbox (#101), stats on the client (#102), sync endpoints and UUIDs (#103/#104, after #90), offline password unlock (#105) and expired sessions (#106). Face ID and the unlock policy are already settled by phase 1.
 
 
 Assessment of moving Habits from an always-online app to an offline-first PWA that works fully offline and syncs to the server when the network returns.
@@ -18,7 +25,7 @@ Assessment of moving Habits from an always-online app to an offline-first PWA th
 ## Current State
 
 - **PWA scaffolding is minimal.** `client/public/manifest.json` and a few meta tags in `client/index.html` exist (looks like a Create React App leftover).
-- **No service worker**, no offline support, no asset caching.
+- ~~**No service worker**, no offline support, no asset caching.~~ The app shell is now cached by a service worker (#98). Data is still online-only.
 - **No iOS support**: no `apple-touch-icon` or `apple-mobile-web-app-*` tags.
 - **Theme colors mismatch**: manifest says `#2e7d32`, `index.html` says `#000000`.
 - **No maskable icon**, and `start_url` is `"."`.

@@ -4,6 +4,8 @@ import Header from '../common/Header';
 import HeatmapCalendar from './HeatmapCalendar';
 import { habitService } from '../../services/habitService';
 import { useAuth } from '../../context/AuthContext';
+import { ErrorState } from '../common/ErrorState';
+import { isNetworkError } from '../../services/api';
 
 function HabitDetailView() {
   const { id } = useParams();
@@ -12,6 +14,7 @@ function HabitDetailView() {
   const [habit, setHabit] = useState(null);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const loadHabitAndStats = useCallback(async () => {
     try {
@@ -22,8 +25,9 @@ function HabitDetailView() {
       ]);
       setHabit(habitData);
       setStats(statsData);
-    } catch (error) {
-      console.error('Failed to load habit details:', error);
+      setError(null);
+    } catch (err) {
+      setError(err);
     } finally {
       setLoading(false);
     }
@@ -42,6 +46,17 @@ function HabitDetailView() {
       <div>
         <Header />
         <div className="flex justify-center items-center h-[400px] text-ink-soft text-base">Loading...</div>
+      </div>
+    );
+  }
+
+  // A 404 means the habit is gone; anything else (server unreachable, 500)
+  // must not claim that it doesn't exist.
+  if (error && (isNetworkError(error) || error.response?.status >= 500)) {
+    return (
+      <div>
+        <Header />
+        <ErrorState onRetry={loadHabitAndStats} />
       </div>
     );
   }

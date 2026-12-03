@@ -6,6 +6,7 @@ import BottomNav from './BottomNav';
 import HabitEditModal from '../habit/HabitEditModal';
 import { useAuth } from '../../context/AuthContext';
 import { useHabitData } from '../../hooks/useHabitData';
+import { ErrorState } from '../common/ErrorState';
 import { habitService } from '../../services/habitService';
 import { addDays, formatDate } from '../../utils/dateUtils';
 import { getTodayInTimezone } from '../../utils/timezoneUtils';
@@ -56,6 +57,7 @@ function ProgressView({ detailId = null }) {
   const [editing, setEditing] = useState(false);
   const [habitStats, setHabitStats] = useState(null);
   const [flash, setFlash] = useState('');
+  const [flashError, setFlashError] = useState('');
   const back = useBack(isDetail ? '/' : '/progress');
 
   const today = useMemo(() => getTodayInTimezone(timezone), [timezone]);
@@ -65,7 +67,7 @@ function ProgressView({ detailId = null }) {
   const from = range === 'year' ? yearStart : monthFirst;
   const to = range === 'year' || monthLast > today ? today : monthLast;
 
-  const { habits, completions, total, loading, reload } = useHabitData(formatDate(from), formatDate(to), { includeArchived: isDetail });
+  const { habits, completions, total, loading, error, reload } = useHabitData(formatDate(from), formatDate(to), { includeArchived: isDetail });
   const statusMap = useMemo(() => buildStatusMap(completions), [completions]);
   const habitId = isDetail ? detailId : (Number(params.get('habit')) || null);
   const habit = habits.find(h => h.id === habitId) || null;
@@ -85,6 +87,7 @@ function ProgressView({ detailId = null }) {
   const pickHabit = (id) => setParams(id ? { habit: String(id) } : {}, { replace: true });
   const openDay = (d) => navigate(formatDate(d) === formatDate(today) ? '/' : `/?date=${formatDate(d)}`);
   const setArchived = async (archived) => {
+    setFlashError('');
     try {
       await habitService.updateHabit(masterKey, habit.id, { archived });
       if (isDetail) {
@@ -95,8 +98,9 @@ function ProgressView({ detailId = null }) {
         setFlash(`Archived ${habit.name}. Restore it from You › Archived habits.`);
         await reload();
       }
-    } catch (err) {
-      console.error('Failed to update habit:', err);
+    } catch {
+      setFlash('');
+      setFlashError("Couldn't save. Check your connection and try again.");
     }
   };
 
@@ -157,6 +161,7 @@ function ProgressView({ detailId = null }) {
           />
 
           <Notice kind="success">{flash}</Notice>
+          <Notice kind="error">{flashError}</Notice>
 
           {!isDetail && <div className="flex gap-2 overflow-x-auto -mx-4 px-4 pb-0.5" role="group" aria-label="Habit">
             {chips.map(ch => {
@@ -176,7 +181,9 @@ function ProgressView({ detailId = null }) {
             })}
           </div>}
 
-          {loading ? <LoadingScreen /> : isDetail && !habit ? (
+          {loading ? <LoadingScreen /> : error && (habits.length === 0 || (isDetail && !habit)) ? (
+            <ErrorState onRetry={reload} />
+          ) : isDetail && !habit ? (
             <p className="m-0 text-[15px] text-[#6B6B6B]">This habit doesn't exist any more.</p>
           ) : (
             <>

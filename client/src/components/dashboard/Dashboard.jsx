@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Header from '../common/Header';
 import HabitGrid from './HabitGrid';
 import HabitCreateModal from '../habit/HabitCreateModal';
@@ -7,12 +7,17 @@ import { completionService } from '../../services/completionService';
 import { addDays, isSameDay, formatDate } from '../../utils/dateUtils';
 import { getTodayInTimezone } from '../../utils/timezoneUtils';
 import { useAuth } from '../../context/AuthContext';
+import { ErrorState, Toast } from '../common/ErrorState';
+import { ACTION_ERROR_MS } from '../../hooks/useHabitData';
 
 function Dashboard() {
   const { timezone, masterKey } = useAuth();
   const [habits, setHabits] = useState([]);
   const [completions, setCompletions] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [actionError, setActionError] = useState(null);
+  const actionTimer = useRef(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [daysToShow, setDaysToShow] = useState(14);
   const [dateRange, setDateRange] = useState({
@@ -57,8 +62,10 @@ function Dashboard() {
       ]);
       setHabits(habitsData);
       setCompletions(completionsData);
-    } catch (error) {
-      console.error('Failed to load data:', error);
+      setError(null);
+    } catch (err) {
+      // Keep whatever is already on screen; the error view only replaces an empty board.
+      setError(err);
     } finally {
       if (showLoading) {
         setLoading(false);
@@ -69,6 +76,14 @@ function Dashboard() {
   useEffect(() => {
     loadData(true);
   }, [loadData]);
+
+  useEffect(() => () => clearTimeout(actionTimer.current), []);
+
+  const failAction = useCallback((message) => {
+    clearTimeout(actionTimer.current);
+    setActionError(message);
+    actionTimer.current = setTimeout(() => setActionError(null), ACTION_ERROR_MS);
+  }, []);
 
   const navigateNext = () => {
     const today = getTodayInTimezone(timezone);
@@ -105,8 +120,8 @@ function Dashboard() {
     setHabits(newOrderIds.map(id => habitMap.get(id)));
     try {
       await habitService.reorderHabits(newOrderIds);
-    } catch (error) {
-      console.error('Failed to reorder habits:', error);
+    } catch {
+      failAction("Couldn't save the new order. Check your connection and try again.");
       await loadData(false);
     }
   };
@@ -149,16 +164,23 @@ function Dashboard() {
           </button>
         </div>
 
-        <HabitGrid
-          habits={habits}
-          completions={completions}
-          dateRange={dateRange}
-          onUpdate={loadData}
-          onNewHabit={() => setShowCreateModal(true)}
-          onReorder={handleReorder}
-          showStats={true}
-        />
+        {error && habits.length === 0 ? (
+          <ErrorState onRetry={() => loadData(true)} />
+        ) : (
+          <HabitGrid
+            habits={habits}
+            completions={completions}
+            dateRange={dateRange}
+            onUpdate={loadData}
+            onError={failAction}
+            onNewHabit={() => setShowCreateModal(true)}
+            onReorder={handleReorder}
+            showStats={true}
+          />
+        )}
       </div>
+
+      <Toast>{actionError}</Toast>
 
       {showCreateModal && (
         <HabitCreateModal

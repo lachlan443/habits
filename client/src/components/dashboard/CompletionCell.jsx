@@ -5,7 +5,7 @@ import { getTodayInTimezone } from '../../utils/timezoneUtils';
 import { isHabitApplicable } from '../../utils/frequencyUtils';
 import { useAuth } from '../../context/AuthContext';
 
-function CompletionCell({ habit, date, completion, onUpdate }) {
+function CompletionCell({ habit, date, completion, onUpdate, onError }) {
   const { timezone } = useAuth();
   const isApplicable = isHabitApplicable(habit, date);
   const today = getTodayInTimezone(timezone);
@@ -60,8 +60,8 @@ function CompletionCell({ habit, date, completion, onUpdate }) {
         await completionService.deleteCompletionByDate(habit.id, dateStr);
       }
       await onUpdate();
-    } catch (error) {
-      console.error('Failed to update completion:', error);
+    } catch {
+      onError?.("Couldn't save. Check your connection and try again.");
       await onUpdate();
     } finally {
       isUpdating.current = false;

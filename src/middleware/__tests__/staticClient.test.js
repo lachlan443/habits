@@ -23,6 +23,7 @@ beforeAll(async () => {
   fs.mkdirSync(path.join(dir, 'assets'));
   fs.writeFileSync(path.join(dir, 'index.html'), '<!doctype html><p>app</p>');
   fs.writeFileSync(path.join(dir, 'manifest.json'), '{}');
+  fs.writeFileSync(path.join(dir, 'sw.js'), 'self.addEventListener("fetch", () => {})');
   fs.writeFileSync(path.join(dir, 'assets', 'index-abc123.js'), 'console.log(1)');
 
   const app = express();
@@ -48,6 +49,15 @@ describe('staticClient', () => {
   test.each(['/', '/index.html', '/manifest.json'])('%s is revalidated on every load', async (p) => {
     const res = await get(p);
     expect(res.status).toBe(200);
+    expect(res.headers['cache-control']).toBe(REVALIDATE);
+  });
+
+  // The service worker must always be revalidated, or browsers could keep an
+  // old one and never see a new release.
+  test('the service worker is served and never cached as immutable', async () => {
+    const res = await get('/sw.js');
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toMatch(/javascript/);
     expect(res.headers['cache-control']).toBe(REVALIDATE);
   });
 
