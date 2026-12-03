@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Header from '../common/Header';
 import { habitService } from '../../services/habitService';
 import { useAuth } from '../../context/AuthContext';
+import { ErrorState } from '../common/ErrorState';
 
 function ArchiveView() {
   const navigate = useNavigate();
@@ -10,6 +11,8 @@ function ArchiveView() {
   const [archivedHabits, setArchivedHabits] = useState([]);
   const [habitStats, setHabitStats] = useState({});
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [actionError, setActionError] = useState('');
 
   useEffect(() => {
     loadArchivedHabits();
@@ -28,19 +31,21 @@ function ArchiveView() {
       const statsMap = {};
       archived.forEach((habit, index) => { statsMap[habit.id] = stats[index]; });
       setHabitStats(statsMap);
-    } catch (error) {
-      console.error('Failed to load archived habits:', error);
+      setError(null);
+    } catch (err) {
+      setError(err);
     } finally {
       setLoading(false);
     }
   };
 
   const handleUnarchive = async (habitId) => {
+    setActionError('');
     try {
       await habitService.updateHabit(masterKey, habitId, { archived: false });
       await loadArchivedHabits();
-    } catch (error) {
-      console.error('Failed to unarchive habit:', error);
+    } catch {
+      setActionError("Couldn't restore the habit. Check your connection and try again.");
     }
   };
 
@@ -64,7 +69,13 @@ function ArchiveView() {
       <div className="max-w-[1000px] mx-auto p-6">
         <h2 className="m-0 mb-6 text-2xl font-semibold text-ink">Archived Habits</h2>
 
-        {archivedHabits.length === 0 ? (
+        {actionError && (
+          <div role="alert" className="bg-danger-bg text-danger-text px-3 py-3 rounded mb-4 text-sm">{actionError}</div>
+        )}
+
+        {error && archivedHabits.length === 0 ? (
+          <ErrorState onRetry={loadArchivedHabits} />
+        ) : archivedHabits.length === 0 ? (
           <div className="bg-white rounded-sm p-10 text-center text-ink-soft shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
             <p className="m-0">No archived habits yet.</p>
           </div>

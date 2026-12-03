@@ -21,7 +21,7 @@ function nameColumnWidth() {
   return Math.max(90, Math.min(Math.round(window.innerWidth * 0.5), 220));
 }
 
-function HabitGrid({ habits, completions, dateRange, onUpdate, onNewHabit, onReorder, showStats }) {
+function HabitGrid({ habits, completions, dateRange, onUpdate, onError, onNewHabit, onReorder, showStats }) {
   const nameColWidth = nameColumnWidth();
   const dates = getDateRange(dateRange.start, dateRange.end);
   const navigate = useNavigate();
@@ -61,6 +61,7 @@ function HabitGrid({ habits, completions, dateRange, onUpdate, onNewHabit, onReo
                   completionMap={completionMap}
                   completions={completions}
                   onUpdate={onUpdate}
+                  onError={onError}
                   navigate={navigate}
                   showStats={showStats}
                   nameColWidth={nameColWidth}
@@ -121,7 +122,7 @@ function DateHeaderRow({ dates, showStats, nameColWidth }) {
   );
 }
 
-function HabitTableRow({ habit, dates, completionMap, completions, onUpdate, navigate, showStats, nameColWidth }) {
+function HabitTableRow({ habit, dates, completionMap, completions, onUpdate, onError, navigate, showStats, nameColWidth }) {
   const [showEditModal, setShowEditModal] = useState(false);
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: habit.id });
@@ -184,6 +185,7 @@ function HabitTableRow({ habit, dates, completionMap, completions, onUpdate, nav
                 date={date}
                 completion={completion}
                 onUpdate={onUpdate}
+                onError={onError}
               />
             </td>
           );

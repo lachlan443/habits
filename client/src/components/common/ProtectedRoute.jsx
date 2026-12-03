@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import BiometricUnlockScreen from './BiometricUnlockScreen';
+import { OfflineScreen } from './ErrorState';
 
 function UnlockScreen() {
   const { unlockWithPassword, logout, user } = useAuth();
@@ -60,7 +61,7 @@ function UnlockScreen() {
 }
 
 function ProtectedRoute({ children }) {
-  const { user, loading, needsKeyRestore, needsBiometricUnlock } = useAuth();
+  const { user, loading, connectionError, retryAuth, needsKeyRestore, needsBiometricUnlock } = useAuth();
 
   if (loading) {
     return (
@@ -68,6 +69,12 @@ function ProtectedRoute({ children }) {
         Loading...
       </div>
     );
+  }
+
+  // The server couldn't be reached to check the session: that isn't being
+  // logged out, so don't send the user to the login page.
+  if (!user && connectionError) {
+    return <OfflineScreen onRetry={retryAuth} />;
   }
 
   if (!user) {

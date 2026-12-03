@@ -130,7 +130,11 @@ Password changes re-wrap the master key with the new password — existing habit
 
 ## Install as an app
 
-Habits can be installed to your home screen and opens full screen like a native app. It still needs a connection: offline support is planned but not part of this.
+Habits can be installed to your home screen and opens full screen like a native app. After the first visit the app itself (not your data) is stored on the device by a service worker, so it opens straight away without waiting on the server. Your habits still load from the server: offline use of your data is planned (see [PWA.md](PWA.md)).
+
+- **No connection:** the app opens and says you're offline, then loads your habits as soon as you're back online. It never logs you out because the server couldn't be reached.
+- **Server down:** screens say "Can't reach the server" with a Retry button instead of showing an empty board, and a check-in that doesn't save is undone on screen with a message.
+- **Updates:** after you upgrade the Docker image, the app downloads the new version in the background. It switches over the next time the app is opened or has been in the background for a few minutes; if it stays open, an **Update available · Reload** button appears. Nothing to configure.
 
 - **iPhone / iPad:** open Habits in Safari, tap Share → **Add to Home Screen**.
 - **Android / desktop Chrome or Edge:** use the install icon in the address bar or **Install app** in the menu. This needs HTTPS.

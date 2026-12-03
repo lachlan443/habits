@@ -288,6 +288,14 @@ readCacheEntry(): Promise<CryptoKey | null>   // returns null if session expired
 clearCacheEntry(): Promise<void>
 ```
 
+### Service worker (app shell only)
+
+`vite-plugin-pwa` generates `sw.js` at build time (config in `client/vite.config.js`). It precaches only the static build output: `index.html`, the hashed JS/CSS in `/assets`, icons and `manifest.json`. Navigations to client routes are answered with the cached `index.html`, except `/api/*` and `/metrics`.
+
+- **No API responses are cached.** There is no runtime caching, so `/api/*` requests go straight to the network as before. No habit data, encrypted or not, is stored by the service worker, and logout/unlock behaviour is unchanged.
+- **Updates:** `sw.js` is served `Cache-Control: no-cache` (`src/middleware/staticClient.js`), so a new release is always seen. A new build waits and is applied by `client/src/components/common/UpdatePrompt.jsx` when the app returns from the background after 5 minutes, on the next launch, or when the user taps **Reload**. Rules: `client/src/services/swUpdate.js`.
+- **Errors:** `client/src/services/api.js` tells "server unreachable" (`isNetworkError`) from real answers. An unreachable server while checking the session shows an offline screen, not the login page. A 401 with `Not authenticated` from the session middleware mid-use sends the user to login.
+
 ---
 
 ## Threat Model

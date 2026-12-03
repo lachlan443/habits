@@ -4,6 +4,7 @@ import { SubPage, LoadingScreen, Notice } from './MobileUI';
 import { useAuth } from '../../context/AuthContext';
 import { habitService } from '../../services/habitService';
 import { getFrequencyDisplayString } from '../../utils/frequencyUtils';
+import { ErrorState } from '../common/ErrorState';
 
 /** Phone archive: archived habits with restore, each opens its history. */
 function ArchiveScreen() {
@@ -11,13 +12,16 @@ function ArchiveScreen() {
   const [habits, setHabits] = useState([]);
   const [loading, setLoading] = useState(true);
   const [flash, setFlash] = useState('');
+  const [error, setError] = useState(null);
+  const [flashError, setFlashError] = useState('');
 
   const load = async () => {
     try {
       const all = await habitService.getHabits(masterKey, true);
       setHabits(all.filter(h => h.archived));
+      setError(null);
     } catch (err) {
-      console.error('Failed to load archived habits:', err);
+      setError(err);
     } finally {
       setLoading(false);
     }
@@ -30,8 +34,9 @@ function ArchiveScreen() {
     try {
       await habitService.updateHabit(masterKey, habit.id, { archived: false });
       setFlash(`${habit.name} is back on the board.`);
-    } catch (err) {
-      console.error('Failed to restore habit:', err);
+    } catch {
+      setFlash('');
+      setFlashError(`Couldn't restore ${habit.name}. Check your connection and try again.`);
       await load();
     }
   };
@@ -39,7 +44,10 @@ function ArchiveScreen() {
   return (
     <SubPage title="Archived habits" backLabel="You" fallback="/you">
       <Notice kind="success">{flash}</Notice>
-      {loading ? <LoadingScreen /> : habits.length === 0 ? (
+      <Notice kind="error">{flashError}</Notice>
+      {loading ? <LoadingScreen /> : error && habits.length === 0 ? (
+        <ErrorState onRetry={load} />
+      ) : habits.length === 0 ? (
         <div className="text-center py-10 flex flex-col gap-1.5">
           <p className="m-0 text-base font-semibold">Nothing archived</p>
           <p className="m-0 text-sm text-[#6B6B6B]">Archive a habit from its history screen to hide it from the board without losing its streaks.</p>

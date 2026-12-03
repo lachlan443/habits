@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/common/ProtectedRoute';
+import UpdatePrompt from './components/common/UpdatePrompt';
 import LoginForm from './components/auth/LoginForm';
 import SignupForm from './components/auth/SignupForm';
 import Dashboard from './components/dashboard/Dashboard';
@@ -56,6 +57,7 @@ function App() {
           ))}
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
+        <UpdatePrompt />
       </BrowserRouter>
     </AuthProvider>
   );
